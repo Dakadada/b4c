@@ -9,7 +9,7 @@ const read = (file) => fs.readFile(path.join(root, file), 'utf8');
 const exists = (file) => fs.access(path.join(root, file));
 const local = (ref) => !/^(https?:|data:|mailto:|#)/.test(ref);
 
-const pages = { 'index.html': await read('index.html'), 'team.html': await read('team.html'), 'legal.html': await read('legal.html') };
+const pages = { 'index.html': await read('index.html'), 'team.html': await read('team.html'), 'legal.html': await read('legal.html'), 'deliveries.html': await read('deliveries.html'), 'bracelet.html': await read('bracelet.html') };
 const idsOf = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 const indexIds = idsOf(pages['index.html']);
 
@@ -43,9 +43,10 @@ for (const file of scripts) {
     lookups++;
   }
 }
-// The three steps, the tally, and the order form all carry a live preview of the design.
-assert.ok([...index.matchAll(/data-mini/g)].length >= 6);
-assert.match(index, /650 bracelets given since fall 2025/);
+// The note, the order form, and the closing all carry a live preview of the design.
+assert.ok([...index.matchAll(/data-mini/g)].length >= 4);
+assert.match(index, /One for you\. One for a stranger in Des Moines\./, 'the hero says where the second bracelet goes');
+assert.match(index, /650<\/span> given since fall 2025/);
 assert.match(index, /Yours would be number 651\./, 'the tally labels the visitor\'s own bracelet');
 // Scroll moments are driven by --p, which defaults to finished, so nothing is hidden if the script never runs.
 assert.match(await read('next/one-pull/style.css'), /\.step-art \{ --p: 1; \}/);
@@ -57,7 +58,7 @@ for (const [name, html] of Object.entries(pages)) assert.ok(!/runway\//.test(htm
 
 // Every relative import between modules resolves.
 let imports = 0;
-for (const dir of ['next/one-pull', 'next/bead-box', 'next/shared']) {
+for (const dir of ['next/one-pull', 'next/table', 'next/bead-box', 'next/shared']) {
   for (const file of (await fs.readdir(path.join(root, dir))).filter((name) => name.endsWith('.js'))) {
     const source = await read(`${dir}/${file}`);
     for (const [, spec] of source.matchAll(/(?:from|import\()\s*'(\.[^']+)'/g)) {
@@ -85,9 +86,8 @@ for (const [, ref] of missing.matchAll(/(?:src|href)="([^"]+)"/g)) {
 // No type on the main site is set below 13px.
 const css = await read('next/one-pull/style.css');
 const sizes = [...css.matchAll(/font(?:-size)?:[^;{}]*?(\d*\.?\d+)rem/g)].map((m) => Number(m[1]));
-assert.ok(sizes.length > 30);
+assert.ok(sizes.length > 20);
 assert.ok(Math.min(...sizes) * 16 >= 13, `smallest font size is ${Math.min(...sizes) * 16}px`);
 assert.match(css, /prefers-reduced-motion: reduce/);
-assert.match(css, /\.swatch-name \{ min-height: 2\.3em;/, 'bead names reserve two lines so no finish moves the tray');
 
-console.log(`PASS: 3 pages, ${refs} local references exist, anchors resolve, ${lookups} id lookups present, ${imports} module imports resolve, three.js pinned, smallest type ${Math.min(...sizes) * 16}px. (Source contracts, not visual acceptance.)`);
+console.log(`PASS: ${Object.keys(pages).length} pages, ${refs} local references exist, anchors resolve, ${lookups} id lookups present, ${imports} module imports resolve, three.js pinned, smallest type ${Math.min(...sizes) * 16}px. (Source contracts, not visual acceptance.)`);

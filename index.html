@@ -4,30 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Brace4Change — Wear one. Give one.</title>
-<meta name="description" content="Design a handmade $4.99 bracelet. We make a matching one and a handwritten note for a Des Moines nursing home or shelter.">
+<meta name="description" content="Design a handmade $4.99 bracelet. We make a matching one and a handwritten note for someone at ChildServe.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Brace4Change">
 <meta property="og:title" content="Brace4Change — Wear one. Give one.">
-<meta property="og:description" content="Design a handmade $4.99 bracelet. We make a matching one and a handwritten note for a Des Moines nursing home or shelter.">
+<meta property="og:description" content="Design a handmade $4.99 bracelet. We make a matching one and a handwritten note for someone at ChildServe.">
 <meta property="og:url" content="https://braceforchange.vercel.app/">
 <meta property="og:image" content="https://braceforchange.vercel.app/assets/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Two matching beaded bracelets on plum velvet, one labelled Kept and one labelled Given.">
+<meta property="og:image:alt" content="Two matching beaded bracelets on plum velvet, over the word Two in giant letters.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Sofia+Sans:wght@400;600;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2316131c%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%278.5%27 fill=%27none%27 stroke=%27%23e0b24a%27 stroke-width=%273.5%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="next/one-pull/style.css">
+<link rel="stylesheet" href="next/one-pull/themes.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("b4c-theme")||"plum"}catch{}</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
 <svg width="0" height="0" class="defs" aria-hidden="true">
-  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15m0 0-6-6m6 6 6-6"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7m0 0H9m8 0v8"/></symbol>
-  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
-  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.500 4v-13l-4.500 4zM16 9.500l5 5m0-5-5 5"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.500 4v-13l-4.500 4zM15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a7.800 7.800 0 0 1 0 11"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></symbol>
 </svg>
@@ -35,97 +36,47 @@
 
 <main>
 <section class="hero" id="top">
+  <h1 class="sr">Buy one bracelet, we make two.</h1>
   <canvas id="stage" aria-hidden="true"></canvas>
   <header class="bar">
     <a class="brand" href="#top">Brace4Change</a>
     <nav aria-label="Main">
-      <a href="#how">How it works</a>
       <a href="#given">650 given</a>
       <a href="#order" class="keep">Order</a>
+      <button type="button" class="icon" id="sound" aria-pressed="false" aria-label="Sound"><svg><use class="mute" href="#i-mute"/><use class="waves" href="#i-sound"/></svg></button>
     </nav>
   </header>
-
-  <div class="hero-grid">
-    <div class="head">
-      <h1>Pull once.<br><em>Make two.</em></h1>
-      <p class="lede">You wear one. Its twin goes to a Des Moines nursing home or shelter with a handwritten note.</p>
-    </div>
-
-    <div class="rig-zone" id="rig-zone">
-      <div class="flat">
-        <div><div class="mini-ring" data-mini></div><span class="tag-flat">Kept</span></div>
-        <div><div class="mini-ring" data-mini></div><span class="tag-flat">Given</span></div>
-      </div>
-    </div>
-
-    <div class="tray">
-      <div class="tabs" id="palette-tabs" role="group" aria-label="Bead finish"></div>
-      <div class="swatches" id="palette-grid" role="group" aria-label="Beads. Each button puts that bead in the current slot."></div>
-    </div>
-
-    <div class="ctrl">
-      <div class="stepper">
-        <button type="button" id="slot-prev" aria-label="Previous slot"><svg><use href="#i-prev"/></svg></button>
-        <span id="slot-label" aria-live="polite">Slot 01 of 18</span>
-        <button type="button" id="slot-next" aria-label="Next slot"><svg><use href="#i-next"/></svg></button>
-      </div>
-      <div class="chips">
-        <button type="button" class="chip" id="btn-undo" aria-disabled="true">Undo</button>
-        <button type="button" class="chip" id="btn-shuffle">Shuffle</button>
-        <button type="button" class="chip" id="btn-clear">Clear</button>
-      </div>
-    </div>
-
-    <div class="buy">
-      <p class="price"><strong>$4.99</strong> <span>makes two</span></p>
-      <a class="pill" href="#order">Review order <svg><use href="#i-down"/></svg></a>
-    </div>
+  <div class="flat"><div class="mini-ring" data-mini></div><div class="mini-ring" data-mini></div></div>
+  <div class="tray" id="tray" role="group" aria-label="Beads. Each button adds that bead to your bracelet."></div>
+  <div class="deck">
+    <p class="pair-line" id="pair-line">One for you. One for a stranger in Des Moines.</p>
+    <button type="button" class="pill" id="go">Finish it for me</button>
+    <button type="button" class="back" id="back">Undo</button>
   </div>
-
-  <button type="button" class="pull" id="pull" aria-pressed="false" aria-describedby="pull-help"><span class="pull-text"><span id="pull-label">Pull</span><small id="pull-help">drag or tap</small></span></button>
-  <span class="tag" id="tag-kept" aria-hidden="true">Kept</span>
-  <span class="tag" id="tag-given" aria-hidden="true">Given</span>
+  <p class="sr" id="say" role="status"></p>
 </section>
 
 <section class="how" id="how">
-  <h2>Strung twice, by hand.</h2>
   <div class="step">
     <div class="step-copy">
-      <h3>You choose eighteen.</h3>
-      <p>Any beads, any order you like.</p>
-    </div>
-    <div class="step-art"><div class="mini-strip" data-mini></div></div>
-  </div>
-  <div class="step">
-    <div class="step-copy">
-      <h3>We string it twice.</h3>
-      <p>Same beads, same order, plus a note written by hand.</p>
-    </div>
-    <div class="step-art pair">
-      <div><div class="mini-ring" data-mini></div><span class="tag-flat">Kept</span></div>
-      <div><div class="mini-ring" data-mini></div><span class="tag-flat">Given</span></div>
-    </div>
-  </div>
-  <div class="step">
-    <div class="step-copy">
-      <h3>One goes to a stranger.</h3>
-      <p>The twin and its note go to a nursing home or shelter here in Des Moines.</p>
+      <h2>It comes with a note.</h2>
+      <p>Written by hand, for the kids, parents, and staff at ChildServe.</p>
     </div>
     <div class="step-art">
-      <figure class="note">
+      <div class="note">
         <div class="note-card">
           <div class="mini-ring" data-mini></div>
           <p id="note-words">Someone across town picked these beads and is wearing the same bracelet right now. We hope it makes today a little lighter.</p>
         </div>
-      </figure>
+      </div>
     </div>
   </div>
 </section>
 
 <section class="given" id="given">
   <div class="given-copy">
-    <h2>650 bracelets given since fall 2025.</h2>
-    <p>Each ring is one of them.</p>
+    <h2><span class="huge">650</span> given since fall 2025.</h2>
+    <p><a href="deliveries.html">See the deliveries</a></p>
   </div>
   <div class="ledger-wrap">
     <canvas id="ledger" role="img" aria-label="650 small rings laid out in rows, one for each bracelet given away, and one more in your colors at the end."></canvas>
@@ -156,6 +107,7 @@
     <div class="ticket">
       <div class="ticket-head"><h3>Your design</h3><strong id="order-total">$4.99</strong></div>
       <div class="mini-strip" data-mini></div>
+      <p class="left" id="order-left" hidden><span id="order-left-count"></span> <button type="button" id="order-finish">Finish it for me</button></p>
       <details id="order-details"><summary>Order summary</summary><pre id="order-summary"></pre></details>
       <a id="btn-dm" target="_blank" rel="noopener" class="pill">Copy and open Instagram <svg><use href="#i-out"/></svg></a>
       <button id="btn-copy" type="button" class="pill pill-line"><span id="btn-copy-label">Copy order only</span></button>

@@ -21,7 +21,7 @@ Their job on the site: understand the give-one promise, design a bracelet, and c
 
 ## Product Purpose
 
-Brace4Change sells handmade beaded bracelets for $4.99. For every bracelet bought, the team strings an identical twin and delivers it with a handwritten note to a nursing home or shelter in the Des Moines area. Success is a visitor finishing a design and sending the order summary by Instagram DM.
+Brace4Change sells handmade beaded bracelets for $4.99. For every bracelet bought, the team strings an identical twin and delivers it with a handwritten note to kids, young adults, parents, and staff at ChildServe. Success is a visitor finishing a design and sending the order summary by Instagram DM.
 
 ## Positioning
 

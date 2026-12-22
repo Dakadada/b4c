@@ -1,62 +1,128 @@
 import { initPage, webglAvailable } from '../shared/page.js';
-import { BEADS, BEADS_BY_ID, CATEGORIES } from '../shared/beads.js';
-import { place, setDesign, subscribe } from '../shared/store.js';
+import { BEADS, BEADS_BY_ID, SLOT_COUNT } from '../shared/beads.js';
+import { setDesign, setSlot, fillEmpty, replaceAll, clear, undo, canUndo, lastNote, filledCount, getState, subscribe } from '../shared/store.js';
+import { currentTheme, nextTheme, setTheme, themeById } from '../shared/themes.js';
+import { decode } from '../shared/share.js';
 import { initScroll } from './scroll.js';
 
-// This page opens on a design with no metal in it, so the gold cord is the only gold on the cloth.
-const OPENING = ['garnet', 'ivory-pearl', 'peacock', 'ivory-pearl', 'cornflower', 'ivory-pearl'];
-setDesign(Array.from({ length: 18 }, (_, i) => OPENING[i % OPENING.length]));
+// The page opens with the first six beads strung; the visitor takes it from there.
+const all = (theme) => Array.from({ length: SLOT_COUNT }, (_, i) => theme.beads[i % theme.beads.length]);
+setDesign(all(currentTheme()).map((id, i) => (i < 6 ? id : null)));
 
 initPage();
 
-// The bead tray: four finishes, six beads each. Tapping one puts it in the current slot.
-const tabsEl = document.getElementById('palette-tabs');
-const gridEl = document.getElementById('palette-grid');
-let active = CATEGORIES[0].id;
-const tabs = CATEGORIES.map((category) => {
-  const tab = document.createElement('button');
-  tab.type = 'button';
-  tab.textContent = category.label;
-  tab.addEventListener('click', () => { active = category.id; renderTray(); });
-  tabsEl.append(tab);
-  return { tab, id: category.id };
-});
-function renderTray() {
-  tabs.forEach(({ tab, id }) => tab.setAttribute('aria-pressed', String(id === active)));
-  gridEl.replaceChildren(...BEADS.filter((bead) => bead.category === active).map((bead) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.setAttribute('aria-label', `Use a ${bead.name} bead`);
-    const swatch = document.createElement('span');
-    swatch.className = 'mb';
-    swatch.style.setProperty('--c', bead.color);
-    swatch.dataset.cat = bead.category;
-    const name = document.createElement('span');
-    name.className = 'swatch-name';
-    name.textContent = bead.name;
-    button.append(swatch, name);
-    button.addEventListener('click', () => place(bead.id));
-    return button;
-  }));
+// A shared link opens on its own bracelet. The code then leaves the address, so a reload
+// keeps whatever the visitor does with it.
+const query = new URLSearchParams(location.search);
+const shared = decode(query.get('d'));
+if (shared) {
+  replaceAll(shared);
+  query.delete('d');
+  history.replaceState(null, '', `${location.pathname}${query.size ? `?${query}` : ''}${location.hash}`);
 }
-renderTray();
 initScroll();
 
-// No WebGL, or the 3D library failed to load: two CSS bracelets stand in for the cord.
-const flat = () => document.documentElement.classList.add('no-webgl');
+const $ = (id) => document.getElementById(id);
+const hero = $('top');
+const go = $('go');
+const back = $('back');
+const finish = () => fillEmpty(currentTheme().beads);
+const whole = () => filledCount() === SLOT_COUNT;
+
+// One gold button does the next useful thing; the quiet one takes the last thing back.
+go.addEventListener('click', () => { if (whole()) $('order').scrollIntoView(); else finish(); });
+back.addEventListener('click', () => { if (whole() && !lastNote()) clear(); else takeBack(); });
+$('order-finish').addEventListener('click', finish);
+
+// ── Ink ──────────────────────────────────────────────────────────────────────
+// One bead on the table is full of ink. On the bracelet it changes every bead, and the page,
+// to the next theme. Undo brings back both the beads and the colours.
+let table = null;
+let tally = null;
+function dye(theme, change, slot) {
+  setTheme(theme.id);
+  if (table) table.dye(theme, nextTheme(), change, slot); else change();
+  tally?.setAccent(theme.accent);
+  showInk();
+}
+function pourInk(slot) {
+  const from = currentTheme().id;
+  const to = nextTheme();
+  dye(to, () => replaceAll(getState().slots.map((id, i) => id && all(to)[i]), { theme: from }), slot);
+}
+function takeBack() {
+  const note = lastNote();
+  if (note) dye(themeById(note.theme), undo); else undo();
+}
+
+// The same beads as buttons, for the keyboard, screen readers, and browsers without 3D.
+BEADS.forEach((bead) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  const swatch = document.createElement('span');
+  swatch.className = 'mb';
+  swatch.style.setProperty('--c', bead.color);
+  swatch.dataset.cat = bead.category;
+  button.append(swatch, bead.name);
+  button.addEventListener('click', () => {
+    const slot = getState().slots.indexOf(null);
+    if (slot === -1) { $('say').textContent = 'All eighteen beads are on. Start over to change them.'; return; }
+    setSlot(slot, bead.id);
+    $('say').textContent = `${bead.name} added. ${filledCount()} of ${SLOT_COUNT}.`;
+  });
+  $('tray').append(button);
+});
+
+const inkButton = document.createElement('button');
+inkButton.type = 'button';
+inkButton.className = 'ink';
+inkButton.addEventListener('click', () => { pourInk(0); $('say').textContent = `Every bead changed to ${currentTheme().name}.`; });
+$('tray').append(inkButton);
+function showInk() {
+  const swatch = document.createElement('span');
+  swatch.className = 'mb';
+  swatch.style.setProperty('--c', nextTheme().drop);
+  inkButton.replaceChildren(swatch, `${nextTheme().name} ink`);
+  inkButton.setAttribute('aria-label', `${nextTheme().name} ink. Changes every bead and the page's colors.`);
+}
+showInk();
+
+subscribe(() => {
+  const left = SLOT_COUNT - filledCount();
+  go.textContent = left ? 'Finish it for me' : 'Order both for $4.99';
+  back.textContent = left || lastNote() ? 'Undo' : 'Start over';
+  back.classList.toggle('on', !left || canUndo());
+  $('order-left').hidden = !left;
+  $('order-left-count').textContent = `${left} ${left === 1 ? 'bead' : 'beads'} to go.`;
+});
+
+function onWhole(on) {
+  hero.classList.toggle('whole', on);
+  $('say').textContent = on ? $('pair-line').textContent : '';
+}
+
+// No WebGL, or the 3D library failed to load: two CSS bracelets and the bead buttons.
+function flat() {
+  document.documentElement.classList.add('no-webgl');
+  subscribe(() => onWhole(whole()));
+}
 
 if (webglAvailable()) {
-  Promise.all([import('./scene.js'), import('../shared/ledger.js')]).then(([scene, ledger]) => {
-    scene.initOnePull({
-      canvas: document.getElementById('stage'),
-      rigEl: document.getElementById('rig-zone'),
-      handle: document.getElementById('pull'),
-      handleLabel: document.getElementById('pull-label'),
-      tagKept: document.getElementById('tag-kept'),
-      tagGiven: document.getElementById('tag-given'),
+  Promise.all([import('../table/scene.js'), import('../shared/ledger.js')]).then(async ([scene, ledger]) => {
+    table = await scene.initTable({
+      theme: currentTheme(),
+      next: nextTheme(),
+      onInk: pourInk,
+      topClear: hero.querySelector('.bar'),
+      canvas: $('stage'),
+      soundButton: $('sound'),
+      keepClear: (on) => (on ? [$('pair-line'), go, back] : [go, back]),
+      onWhole,
     });
+    if (query.has('debug')) window.table = table;
     // The tally ends with one more bracelet: the visitor's own design, as number 651.
-    const tally = ledger.initLedger(document.getElementById('ledger'), { motion: 'draw', envFloor: 0x1c1d21, floorOpacity: 0.6, yours: { label: document.getElementById('ledger-yours') } });
+    tally = ledger.initLedger($('ledger'), { motion: 'draw', envFloor: 0x1c1d21, floorOpacity: 0.6, yours: { label: $('ledger-yours') } });
+    tally.setAccent(currentTheme().accent);
     subscribe((state) => tally.setYours(state.slots.map((id) => BEADS_BY_ID[id]?.color)));
   }).catch((error) => { console.error(error); flat(); });
 } else {

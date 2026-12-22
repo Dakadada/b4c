@@ -1,5 +1,5 @@
-// Scroll moments below the builder: the gold cord that keeps running down the page, and
-// each of the three steps doing its own action as it comes into view. Everything here is
+// Scroll moments below the bead table: the gold cord that keeps running down the page, and
+// the note that writes itself as it comes into view. Everything here is
 // an addition; with reduced motion (or without this script) the page shows its finished state.
 const NS = 'http://www.w3.org/2000/svg';
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -8,8 +8,8 @@ const TURN = 28;
 const HOLE_Y = 21; // centre of the punched hole in the order ticket, from its top edge
 
 // ── The cord ─────────────────────────────────────────────────────────────────
-// One path from the top of "Strung twice" to the order ticket: through the bead strip,
-// down the gutter with a loop at each step, around the tally, and tied off at the ticket.
+// One path from under the bead table to the order ticket: down past the note with a loop
+// beside it, around the tally, and tied off at the ticket.
 function initThread(main) {
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'thread');
@@ -26,8 +26,7 @@ function initThread(main) {
   document.documentElement.classList.add('has-thread');
 
   const how = main.querySelector('.how');
-  const strip = how.querySelector('.mini-strip');
-  const steps = [...how.querySelectorAll('.step')];
+  const step = how.querySelector('.step');
   const ticket = main.querySelector('.ticket');
   let length = 0;
   let depth = []; // deepest y reached by each sample along the path
@@ -56,19 +55,16 @@ function initThread(main) {
     }
 
     const lane = h.right - pad / 2; // right-hand gutter
-    const art = steps.map((step) => box(step.querySelector('.step-art')));
-    const copy = box(steps[0].querySelector('.step-copy'));
-    const gap = art[0].left - copy.right;
-    const gx = copy.right + gap / 2; // the gutter between the words and the pictures
-    const sy = box(strip).cy;
-    const last = box(steps[2]);
+    const art = box(step.querySelector('.step-art'));
+    const copy = box(step.querySelector('.step-copy'));
+    const gap = art.left - copy.right;
+    const gx = copy.right + gap / 2; // the gutter between the words and the note
+    const last = box(step);
     const under = last.bottom + (h.bottom - last.bottom) / 2;
     const w = Math.min(44, gap / 2 + 12);
     const loop = (y) => `L${gx},${y - 20} C${gx},${y + 26} ${gx + w},${y + 26} ${gx + w},${y - 4} C${gx + w},${y - 34} ${gx - 3},${y - 30} ${gx},${y + 6}`;
     return [
-      `M${lane},${h.top}`, `L${lane},${sy - TURN}`, `Q${lane},${sy} ${lane - TURN},${sy}`,
-      `L${gx + TURN},${sy}`, `Q${gx},${sy} ${gx},${sy + TURN}`,
-      loop(art[1].cy - 34), loop(art[1].cy + 30), loop(art[2].cy),
+      `M${gx},${h.top}`, loop(art.cy - 30), loop(art.cy + 34),
       `L${gx},${under - TURN}`, `Q${gx},${under} ${gx + TURN},${under}`,
       `L${lane - TURN},${under}`, `Q${lane},${under} ${lane},${under + TURN}`,
       `L${lane},${above - TURN}`, `Q${lane},${above} ${lane - TURN},${above}`,
@@ -149,24 +145,14 @@ export function initScroll() {
 
   if (reduced.matches) return;
   document.documentElement.classList.add('motion');
-  // A little scrollytelling: each step plays as it rises into the middle of the screen and
-  // rewinds on the way back, and the step nearest the middle is the one in focus.
-  const steps = [...document.querySelectorAll('.how .step')].map((step) => ({ step, art: step.querySelector('.step-art') }));
+  // The note plays as it rises into the middle of the screen and rewinds on the way back.
+  const art = document.querySelector('.how .step-art');
   let queued = 0;
   function play() {
     queued = 0;
     const vh = window.innerHeight;
-    let nearest = null;
-    let best = Infinity;
-    steps.forEach(({ step, art }) => {
-      const r = art.getBoundingClientRect();
-      const centre = r.top + r.height / 2;
-      art.style.setProperty('--p', Math.max(0, Math.min(1, (vh * 0.92 - centre) / (vh * 0.42))).toFixed(3));
-      const s = step.getBoundingClientRect();
-      const off = Math.abs(s.top + s.height / 2 - vh / 2);
-      if (off < best) { best = off; nearest = step; }
-    });
-    steps.forEach(({ step }) => step.classList.toggle('now', step === nearest));
+    const r = art.getBoundingClientRect();
+    art.style.setProperty('--p', Math.max(0, Math.min(1, (vh * 0.92 - r.top - r.height / 2) / (vh * 0.42))).toFixed(3));
   }
   const request = () => { if (!queued) queued = requestAnimationFrame(play); };
   window.addEventListener('scroll', request, { passive: true });

@@ -34,10 +34,12 @@ export function restoreDesign() {
 // Every change to the beads can be taken back, one step at a time.
 const HISTORY_LIMIT = 50;
 const history = [];
-function remember(slot = null) {
-  history.push({ slots: state.slots.slice(), cursor: state.cursor, slot });
+function remember(slot = null, note = null) {
+  history.push({ slots: state.slots.slice(), cursor: state.cursor, slot, note });
   if (history.length > HISTORY_LIMIT) history.shift();
 }
+// What the last change was marked with, if anything.
+export const lastNote = () => history.at(-1)?.note ?? null;
 export function canUndo() {
   return history.length > 0;
 }
@@ -59,6 +61,33 @@ export function place(beadId) {
   state.cursor = (slot + 1) % SLOT_COUNT;
   save();
   notify({ type: 'place', slot, beadId });
+}
+
+// Put a bead in a given slot, or empty it with null. `join` makes it part of the change
+// before it, so picking a bead up and putting it down elsewhere is one undo.
+export function setSlot(slot, beadId, { join = false } = {}) {
+  if (state.slots[slot] === beadId) return;
+  if (join && history.length) history.at(-1).slot = null; else remember(slot);
+  state.slots[slot] = beadId;
+  save();
+  notify({ type: 'place', slot, beadId });
+}
+
+// Fill whatever is still empty from a repeating pattern. One undo takes it all back.
+export function fillEmpty(pattern) {
+  remember();
+  state.slots = state.slots.map((id, i) => id || pattern[i % pattern.length]);
+  save();
+  notify({ type: 'reset' });
+}
+
+// Swap the whole bracelet for another, as one undoable change. `note` is kept with it.
+export function replaceAll(slots, note = null) {
+  remember(null, note);
+  state.slots = slots.slice(0, SLOT_COUNT);
+  state.cursor = 0;
+  save();
+  notify({ type: 'reset' });
 }
 
 export function setCursor(index) {

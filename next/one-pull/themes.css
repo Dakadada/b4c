@@ -1,0 +1,18 @@
+/* The page in five colours. Registered as colours so the whole page can ease from one to the
+   next while the dye spreads; browsers that cannot do that simply switch. */
+@property --ground { syntax: '<color>'; inherits: true; initial-value: #2a203d; }
+@property --panel { syntax: '<color>'; inherits: true; initial-value: #35294e; }
+@property --gold { syntax: '<color>'; inherits: true; initial-value: #e0b24a; }
+@property --lavender { syntax: '<color>'; inherits: true; initial-value: #b9a7e8; }
+@property --bone { syntax: '<color>'; inherits: true; initial-value: #f4f0fa; }
+@property --soft { syntax: '<color>'; inherits: true; initial-value: #d2cbe2; }
+@property --slate { syntax: '<color>'; inherits: true; initial-value: #b3abc8; }
+@property --rule { syntax: '<color>'; inherits: true; initial-value: #655a86; }
+@property --cord { syntax: '<color>'; inherits: true; initial-value: #e0b24a; }
+@property --on-gold { syntax: '<color>'; inherits: true; initial-value: #1b1626; }
+@property --on-accent { syntax: '<color>'; inherits: true; initial-value: #1b1626; }
+:root { --cord: #e0b24a; --on-gold: #1b1626; --on-accent: #1b1626; --paper: #f4f0fa; --shade: rgb(18 10 34 / 0.45); --drop: 8 4 16; transition: --ground 1.5s 0.25s, --panel 1.5s 0.25s, --gold 0.4s 0.5s, --lavender 1.5s 0.25s, --bone 0.6s 0.9s, --soft 1.5s 0.25s, --slate 1.5s 0.25s, --rule 1.5s 0.25s, --cord 1.5s 0.25s, --on-gold 0.4s 0.5s, --on-accent 1.5s 0.25s; }
+[data-theme='midnight'] { --ground: #121d39; --panel: #1b294b; --gold: #dfe5f0; --gold-soft: #ffffff; --lavender: #9db8ee; --bone: #f0f4fc; --soft: #cbd5ea; --slate: #a3b0cb; --rule: #4d5f8c; --cord: #cfd6e2; --shade: rgb(3 7 20 / 0.5); --drop: 2 5 14; }
+[data-theme='garden'] { --ground: #16301f; --panel: #1f3e2b; --gold: #f2b9c6; --gold-soft: #fbd3db; --lavender: #f0b6c2; --bone: #f5f8f1; --soft: #cfdfd2; --slate: #a9c1b0; --rule: #55796a; --shade: rgb(4 18 10 / 0.48); --drop: 3 14 8; }
+[data-theme='ember'] { --ground: #34101a; --panel: #451a22; --gold: #f2b04c; --gold-soft: #ffc873; --lavender: #f3a877; --bone: #fdf2ea; --soft: #ebcfc5; --slate: #cfaaa2; --rule: #855152; --cord: #e6a04a; --shade: rgb(20 3 6 / 0.48); --drop: 18 3 6; }
+[data-theme='snow'] { --ground: #d3dce9; --panel: #c4d0e1; --gold: #1d3a66; --gold-soft: #2a5190; --on-gold: #ffffff; --lavender: #285493; --on-accent: #ffffff; --bone: #14213a; --soft: #30425c; --slate: #44566f; --rule: #7f92ac; --cord: #8296b6; --paper: #ffffff; --shade: rgb(60 84 122 / 0.28); --drop: 52 74 108; color-scheme: light; }

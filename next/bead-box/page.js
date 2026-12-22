@@ -1,8 +1,10 @@
 import { initPage, webglAvailable } from '../shared/page.js';
 import { BEADS } from '../shared/beads.js';
 import { place } from '../shared/store.js';
+import { initStepper } from '../shared/stepper.js';
 
 initPage();
+initStepper();
 
 const hoverName = document.getElementById('hover-name');
 const onHover = (bead) => {

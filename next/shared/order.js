@@ -1,28 +1,11 @@
-import { BEADS_BY_ID, CATEGORIES, SLOT_COUNT, UNIT_PRICE } from './beads.js';
+import { SLOT_COUNT, UNIT_PRICE } from './beads.js';
 import { subscribe, getState } from './store.js';
+import { sheetLink } from './share.js';
 
 export const INSTAGRAM_HANDLE = 'brace4change.official';
 
 const money = (n) => `$${n.toFixed(2)}`;
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
-
-function designLines(slots) {
-  const filled = slots.filter(Boolean);
-  if (filled.length === 0) return ['  (no beads yet, surprise us!)'];
-  const lines = [];
-  CATEGORIES.forEach((cat) => {
-    const counts = {};
-    filled.forEach((id) => {
-      const bead = BEADS_BY_ID[id];
-      if (bead.category === cat.id) counts[bead.name] = (counts[bead.name] || 0) + 1;
-    });
-    const entries = Object.entries(counts);
-    if (entries.length) {
-      lines.push(`  ${cat.label}: ${entries.map(([name, n]) => `${n}× ${name}`).join(', ')}`);
-    }
-  });
-  return lines;
-}
 
 function copyNow(text) {
   const focused = document.activeElement;
@@ -67,21 +50,14 @@ export function initOrder() {
     const filled = slots.filter(Boolean).length;
     const lines = [
       'BRACE4CHANGE ORDER',
-      '——————————————————',
-      `Design (${filled} of ${SLOT_COUNT} beads):`,
-      ...designLines(slots),
+      filled ? `My design: ${sheetLink(slots, qty)}` : 'My design: no beads yet, surprise me!',
+      ...(filled && filled < SLOT_COUNT ? [`(${SLOT_COUNT - filled} left for you to pick)`] : []),
       '',
-      `Quantity: ${plural(qty, 'bracelet')}`,
-      `Unit price: ${money(UNIT_PRICE)}`,
+      `${plural(qty, 'bracelet')} for me, ${plural(qty, 'matching bracelet')} and ${plural(qty, 'note')} to give`,
       `Total: ${money(UNIT_PRICE * qty)}`,
-      '',
-      `Gives: ${plural(qty, 'matching bracelet')} + ${plural(qty, 'handwritten note')}`,
-      '  to Des Moines nursing homes & shelters',
     ];
-    if (name) lines.push('', `Name: ${name}`);
-    if (noteToggle.checked && noteText) lines.push('', `Words for the note: “${noteText}”`);
-    lines.push('', 'Payment & pickup arranged over DM.');
-    lines.push('', 'Slot order: ' + slots.map((id, i) => `${i + 1}: ${BEADS_BY_ID[id]?.name || 'empty'}`).join(', '));
+    if (name) lines.push(`Name: ${name}`);
+    if (noteToggle.checked && noteText) lines.push(`Words for the note: “${noteText}”`);
     return lines.join('\n');
   }
 
@@ -142,8 +118,8 @@ export function initOrder() {
     const ok = await copyLater(text);
     openAnyway = true;
     status.textContent = ok
-      ? 'Order copied. Tap the gold button again to open Instagram.'
-      : `${status.textContent} Then tap the gold button again to open Instagram.`;
+      ? 'Order copied. Tap the button again to open Instagram.'
+      : `${status.textContent} Then tap the button again to open Instagram.`;
   });
 
   subscribe(render);

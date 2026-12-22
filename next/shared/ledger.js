@@ -11,7 +11,7 @@ const SPACING = 1.3;
  * visitor's own eighteen beads; `yours.label` is a DOM element placed beneath it.
  */
 export function initLedger(canvas, { count = 650, motion = 'drop', floorOpacity = 0.3, envFloor = 0x555555, colors = BEADS.map((bead) => bead.color), yours = null } = {}) {
-  if (!webglAvailable()) { canvas.hidden = true; return { setYours() {} }; }
+  if (!webglAvailable()) { canvas.hidden = true; return { setYours() {}, setAccent() {} }; }
   const stage = createStage(canvas, { eye: [0, 17, 8], look: [0, 0, 0.2] });
   const { scene } = stage;
   scene.environment = softboxEnvironment(stage.renderer, { floor: envFloor });
@@ -151,6 +151,7 @@ export function initLedger(canvas, { count = 650, motion = 'drop', floorOpacity 
   stage.resize();
 
   return {
+    setAccent(colour) { mine?.halo.material.color.set(colour); },
     // Bead colours for the visitor's bracelet; empty slots show as bare cord.
     setYours(beadColors) {
       if (!mine) return;
