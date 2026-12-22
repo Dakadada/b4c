@@ -1,9 +1,9 @@
 import { BEADS_BY_ID } from './beads.js';
 
-// ⚠️ Placeholder people — edit this array only; the page renders itself.
+// The team. Edit this array only; the page renders itself.
 // `beadId` picks the member's avatar bead (any id from beads.js).
 const TEAM = [
-  { name: 'Srihari Kumaresan', role: 'Founder', line: 'Started Brace4Change from his kitchen table with a bag of beads', beadId: 'garnet' },
+  { name: 'Srihari Kumaresan', role: 'Founder', line: 'Started Brace4Change from his kitchen table with a bag of beads.', beadId: 'garnet' },
   { name: 'Savi Reddy', role: 'Co-founder', line: 'Keeps the twin of every bracelet honest.', beadId: 'gold' },
   { name: 'Quinnlyn Schulte', role: 'Management', line: 'Knows the kaleidoscopics by heart.', beadId: 'oil-slick' },
   { name: 'Chloe Kiekhafer', role: 'Bead lead', line: 'Strings the fastest.', beadId: 'copper' },

@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Brace4Change — Wear one. Give one.</title>
 <meta name="description" content="Design a handmade $4.99 bracelet. We make a matching one and a handwritten note for a Des Moines nursing home or shelter.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brace4Change">
+<meta property="og:title" content="Brace4Change — Wear one. Give one.">
+<meta property="og:description" content="Design a handmade $4.99 bracelet. We make a matching one and a handwritten note for a Des Moines nursing home or shelter.">
+<meta property="og:url" content="https://braceforchange.vercel.app/">
+<meta property="og:image" content="https://braceforchange.vercel.app/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two matching beaded bracelets on plum velvet, one labelled Kept and one labelled Given.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@600;800;900&family=Sofia+Sans:wght@400;600;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
@@ -38,7 +48,7 @@
   <div class="hero-grid">
     <div class="head">
       <h1>Pull once.<br><em>Make two.</em></h1>
-      <p class="lede">Every $4.99 bracelet is strung twice by hand in Des Moines. You wear one. The twin goes to a nursing home or shelter with a handwritten note.</p>
+      <p class="lede">You wear one. Its twin goes to a Des Moines nursing home or shelter with a handwritten note.</p>
     </div>
 
     <div class="rig-zone" id="rig-zone">
@@ -60,6 +70,7 @@
         <button type="button" id="slot-next" aria-label="Next slot"><svg><use href="#i-next"/></svg></button>
       </div>
       <div class="chips">
+        <button type="button" class="chip" id="btn-undo" aria-disabled="true">Undo</button>
         <button type="button" class="chip" id="btn-shuffle">Shuffle</button>
         <button type="button" class="chip" id="btn-clear">Clear</button>
       </div>
@@ -67,7 +78,7 @@
 
     <div class="buy">
       <p class="price"><strong>$4.99</strong> <span>makes two</span></p>
-      <a class="pill" href="#order">Send as DM <svg><use href="#i-down"/></svg></a>
+      <a class="pill" href="#order">Review order <svg><use href="#i-down"/></svg></a>
     </div>
   </div>
 
@@ -81,14 +92,14 @@
   <div class="step">
     <div class="step-copy">
       <h3>You choose eighteen.</h3>
-      <p>Four finishes, twenty-four beads, any order you like. When it looks right, copy the order and send it to us in an Instagram DM. Every bracelet is $4.99.</p>
+      <p>Any beads, any order you like.</p>
     </div>
     <div class="step-art"><div class="mini-strip" data-mini></div></div>
   </div>
   <div class="step">
     <div class="step-copy">
       <h3>We string it twice.</h3>
-      <p>Your bracelet is never made alone. We string an identical twin, same beads, same order, same cord, and one of us writes a note of encouragement by hand.</p>
+      <p>Same beads, same order, plus a note written by hand.</p>
     </div>
     <div class="step-art pair">
       <div><div class="mini-ring" data-mini></div><span class="tag-flat">Kept</span></div>
@@ -98,7 +109,7 @@
   <div class="step">
     <div class="step-copy">
       <h3>One goes to a stranger.</h3>
-      <p>The twin and its note are delivered to a nursing home or shelter here in Des Moines. Someone you'll never meet wears your design and knows a stranger was thinking of them.</p>
+      <p>The twin and its note go to a nursing home or shelter here in Des Moines.</p>
     </div>
     <div class="step-art">
       <figure class="note">
@@ -106,7 +117,6 @@
           <div class="mini-ring" data-mini></div>
           <p id="note-words">Someone across town picked these beads and is wearing the same bracelet right now. We hope it makes today a little lighter.</p>
         </div>
-        <figcaption id="note-caption">A sample note. Add your own words when you order.</figcaption>
       </figure>
     </div>
   </div>
@@ -115,7 +125,7 @@
 <section class="given" id="given">
   <div class="given-copy">
     <h2>650 bracelets given since fall 2025.</h2>
-    <p>Each ring is one of them, on a wrist in a Des Moines nursing home or shelter. That is 650 sold, 650 given, and 650 notes written by hand.</p>
+    <p>Each ring is one of them.</p>
   </div>
   <div class="ledger-wrap">
     <canvas id="ledger" role="img" aria-label="650 small rings laid out in rows, one for each bracelet given away, and one more in your colors at the end."></canvas>
@@ -126,12 +136,11 @@
 <section class="order" id="order">
   <div class="order-intro">
     <h2>Send it as a DM.</h2>
-    <p>No cart, no checkout page. Copy your order, paste it into our Instagram DMs, and we'll confirm it there.</p>
   </div>
   <div class="order-layout">
     <form onsubmit="return false">
       <label for="order-name">Your name</label>
-      <input id="order-name" autocomplete="name" placeholder="So we know who's ordering">
+      <input id="order-name" autocomplete="name">
       <label for="order-qty">Quantity</label>
       <div class="quantity">
         <button id="qty-minus" type="button" aria-label="One fewer bracelet"><svg><use href="#i-minus"/></svg></button>
@@ -139,20 +148,17 @@
         <button id="qty-plus" type="button" aria-label="One more bracelet"><svg><use href="#i-plus"/></svg></button>
         <span>× $4.99</span>
       </div>
-      <label class="checkbox"><input id="order-note-toggle" type="checkbox"><span>Add my own words to the handwritten note that travels with the donated bracelet</span></label>
+      <label class="checkbox"><input id="order-note-toggle" type="checkbox"><span>Add my own words to the note</span></label>
       <div id="order-note-field" hidden>
-        <label for="order-note">Words for the note</label>
-        <textarea id="order-note" rows="4" maxlength="240" placeholder="A sentence or two of encouragement"></textarea>
+        <textarea id="order-note" aria-label="Words for the note" rows="4" maxlength="240" placeholder="A sentence or two of encouragement"></textarea>
       </div>
-      <p id="order-gives"></p>
     </form>
     <div class="ticket">
       <div class="ticket-head"><h3>Your design</h3><strong id="order-total">$4.99</strong></div>
       <div class="mini-strip" data-mini></div>
-      <details id="order-details"><summary>Read the order summary</summary><pre id="order-summary"></pre></details>
-      <button id="btn-copy" type="button" class="pill"><span id="btn-copy-label">Copy order</span> <svg><use href="#i-out"/></svg></button>
-      <a id="btn-dm" target="_blank" rel="noopener" class="pill pill-line">Open Instagram DM <svg><use href="#i-out"/></svg></a>
-      <p class="fine">Copy first. Then paste it into the DM and send.</p>
+      <details id="order-details"><summary>Order summary</summary><pre id="order-summary"></pre></details>
+      <a id="btn-dm" target="_blank" rel="noopener" class="pill">Copy and open Instagram <svg><use href="#i-out"/></svg></a>
+      <button id="btn-copy" type="button" class="pill pill-line"><span id="btn-copy-label">Copy order only</span></button>
       <p class="fine" id="copy-status" role="status"></p>
     </div>
   </div>

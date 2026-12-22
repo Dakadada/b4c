@@ -1,4 +1,4 @@
-import { BEADS, DEFAULT_DESIGN, SLOT_COUNT } from './beads.js';
+import { BEADS, BEADS_BY_ID, DEFAULT_DESIGN, SLOT_COUNT } from './beads.js';
 
 // One design, shared by every view on the page: the 3D bracelets, the DOM
 // previews, and the order summary. `cursor` is the slot the next bead lands in.
@@ -17,11 +17,47 @@ export function getState() {
   return state;
 }
 
+// The visitor's design is kept in their own browser, so a reload (common on phones after a
+// trip to Instagram) brings it back. Storage can be blocked; the page works without it.
+const SAVE_KEY = 'b4c-design';
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state.slots)); } catch { /* not saved */ }
+}
+export function restoreDesign() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { /* nothing usable */ }
+  const valid = Array.isArray(saved) && saved.length === SLOT_COUNT && saved.every((id) => id === null || Object.hasOwn(BEADS_BY_ID, id));
+  if (valid) setDesign(saved);
+  return valid;
+}
+
+// Every change to the beads can be taken back, one step at a time.
+const HISTORY_LIMIT = 50;
+const history = [];
+function remember(slot = null) {
+  history.push({ slots: state.slots.slice(), cursor: state.cursor, slot });
+  if (history.length > HISTORY_LIMIT) history.shift();
+}
+export function canUndo() {
+  return history.length > 0;
+}
+export function undo() {
+  const last = history.pop();
+  if (!last) return;
+  state.slots = last.slots;
+  state.cursor = last.cursor;
+  save();
+  // Undoing one bead touches one slot; undoing a shuffle or clear redraws them all.
+  notify(last.slot === null ? { type: 'reset' } : { type: 'place', slot: last.slot, beadId: state.slots[last.slot] });
+}
+
 export function place(beadId) {
   const slot = state.cursor;
+  remember(slot);
   state.slots[slot] = beadId;
   // Advance around the ring so a run of taps paints a sequence.
   state.cursor = (slot + 1) % SLOT_COUNT;
+  save();
   notify({ type: 'place', slot, beadId });
 }
 
@@ -42,14 +78,18 @@ export function setDesign(slots) {
 }
 
 export function shuffle() {
+  remember();
   state.slots = Array.from({ length: SLOT_COUNT }, () => BEADS[Math.floor(Math.random() * BEADS.length)].id);
   state.cursor = 0;
+  save();
   notify({ type: 'reset' });
 }
 
 export function clear() {
+  remember();
   state.slots = Array(SLOT_COUNT).fill(null);
   state.cursor = 0;
+  save();
   notify({ type: 'reset' });
 }
 

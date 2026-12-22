@@ -2,22 +2,31 @@ import assert from 'node:assert/strict';
 
 // Minimal DOM: enough for the store and the order form, no browser needed.
 class Element {
-  constructor() { this.handlers = {}; this.value = ''; this.textContent = ''; this.checked = false; this.hidden = false; this.open = false; }
+  constructor() { this.handlers = {}; this.value = ''; this.textContent = ''; this.checked = false; this.hidden = false; this.open = false; this.style = {}; }
   addEventListener(type, fn) { this.handlers[type] = fn; }
   appendChild(el) { return el; }
   select() {}
+  setSelectionRange() {}
   remove() {}
-  async fire(type) { await this.handlers[type]?.({}); }
+  async fire(type) { const event = { prevented: false, preventDefault() { this.prevented = true; } }; await this.handlers[type]?.(event); return event; }
 }
-const ids = ['order-qty', 'order-name', 'order-note-toggle', 'order-note', 'order-note-field', 'order-summary', 'order-total', 'order-gives', 'order-details', 'btn-copy', 'btn-copy-label', 'btn-dm', 'qty-minus', 'qty-plus', 'copy-status'];
+const ids = ['order-qty', 'order-name', 'order-note-toggle', 'order-note', 'order-note-field', 'order-summary', 'order-total', 'order-details', 'btn-copy', 'btn-copy-label', 'btn-dm', 'qty-minus', 'qty-plus', 'copy-status'];
 const el = Object.fromEntries(ids.map((id) => [id, new Element()]));
 el['order-qty'].value = '1';
 const noteEvents = [];
+class FakeStorage {
+  data = {};
+  getItem(key) { return this.data[key] ?? null; }
+  setItem(key, value) { this.data[key] = String(value); }
+}
+for (const name of ['localStorage', 'sessionStorage']) Object.defineProperty(globalThis, name, { value: new FakeStorage(), configurable: true, writable: true });
+let copyWorks = true;
+let lastCopied = '';
 globalThis.document = {
   getElementById: (id) => el[id],
-  createElement: () => new Element(),
+  createElement: () => (globalThis.made = new Element()),
   body: new Element(),
-  execCommand: () => false,
+  execCommand: () => { if (copyWorks) lastCopied = globalThis.made.value; return copyWorks; },
   dispatchEvent: (event) => noteEvents.push(event.detail),
 };
 Object.defineProperty(globalThis, 'navigator', { value: { clipboard: { writeText: async (text) => { globalThis.copied = text; } } }, configurable: true });
@@ -58,6 +67,33 @@ store.setDesign(Array(18).fill('peacock'));
 assert.ok(store.getState().slots.every((id) => id === 'peacock'));
 assert.ok(events.includes('place') && events.includes('cursor') && events.includes('reset'));
 
+// ── Undo and the saved design ────────────────────────────────────────────────
+const saved = () => JSON.parse(localStorage.getItem('b4c-design'));
+store.place('gold');
+assert.equal(saved()[0], 'gold', 'every change is saved');
+store.clear();
+assert.equal(store.filledCount(), 0);
+store.undo();
+assert.equal(store.filledCount(), 18, 'undo brings a cleared design back');
+assert.equal(store.getState().cursor, 1);
+store.undo();
+assert.equal(store.getState().slots[0], 'peacock', 'undo takes back one bead');
+assert.equal(store.getState().cursor, 0);
+assert.equal(events.at(-1), 'place', 'undoing one bead redraws one bead');
+assert.deepEqual(saved(), store.getState().slots, 'undo is saved too');
+while (store.canUndo()) store.undo();
+store.undo();
+assert.equal(store.canUndo(), false, 'undo with no history does nothing');
+localStorage.setItem('b4c-design', JSON.stringify(Array(18).fill('fern')));
+assert.equal(store.restoreDesign(), true);
+assert.ok(store.getState().slots.every((id) => id === 'fern'), 'a saved design comes back');
+for (const bad of ['not json', '[]', 'null', JSON.stringify(Array(18).fill('toString'))]) {
+  localStorage.setItem('b4c-design', bad);
+  assert.equal(store.restoreDesign(), false, `ignores a bad saved design: ${bad.slice(0, 20)}`);
+}
+assert.ok(store.getState().slots.every((id) => id === 'fern'));
+store.setDesign(Array(18).fill('peacock'));
+
 // ── Order summary ────────────────────────────────────────────────────────────
 initOrder();
 assert.equal(el['order-total'].textContent, '$4.99');
@@ -75,7 +111,7 @@ el['order-qty'].value = '99';
 await el['order-qty'].fire('change');
 assert.equal(el['order-qty'].value, 10, 'quantity is capped at ten');
 assert.equal(el['order-total'].textContent, '$49.90');
-assert.match(el['order-gives'].textContent, /10 bracelets and 10 handwritten notes/);
+assert.match(el['order-summary'].textContent, /Gives: 10 matching bracelets \+ 10 handwritten notes/);
 el['order-qty'].value = '-2';
 await el['order-qty'].fire('change');
 assert.equal(el['order-total'].textContent, '$4.99');
@@ -84,7 +120,7 @@ assert.equal(el['order-total'].textContent, '$9.98');
 await el['qty-minus'].fire('click');
 await el['qty-minus'].fire('click');
 assert.equal(el['order-total'].textContent, '$4.99', 'quantity never drops below one');
-assert.match(el['order-gives'].textContent, /1 bracelet and 1 handwritten note to/);
+assert.match(el['order-summary'].textContent, /Gives: 1 matching bracelet \+ 1 handwritten note\n/);
 
 el['order-name'].value = '  Sam  ';
 await el['order-name'].fire('input');
@@ -99,13 +135,29 @@ assert.equal(el['order-note-field'].hidden, false);
 assert.ok(el['order-summary'].textContent.includes('Words for the note: “You matter.”'));
 assert.equal(noteEvents.at(-1), 'You matter.', 'the note card on the page is told the words');
 
+assert.deepEqual(JSON.parse(sessionStorage.getItem('b4c-order')), { name: '  Sam  ', qty: 1, addNote: true, note: 'You matter.' }, 'the form is kept for this tab');
+
 await el['btn-copy'].fire('click');
-assert.equal(globalThis.copied, el['order-summary'].textContent);
+assert.equal(lastCopied, el['order-summary'].textContent);
 assert.match(el['btn-copy-label'].textContent, /Copied/);
+lastCopied = '';
+let tap = await el['btn-dm'].fire('click');
+assert.equal(lastCopied, el['order-summary'].textContent, 'the main button copies the order');
+assert.equal(tap.prevented, false, 'and lets its link open Instagram');
+// The instant copy is refused but the async one works: copy first, open on the next tap.
+copyWorks = false;
+tap = await el['btn-dm'].fire('click');
+assert.equal(tap.prevented, true);
+assert.equal(globalThis.copied, el['order-summary'].textContent);
+assert.match(el['copy-status'].textContent, /Tap the gold button again/);
+assert.equal((await el['btn-dm'].fire('click')).prevented, false);
+// Every kind of copy is refused: show the text, and still offer a way through.
 navigator.clipboard.writeText = async () => { throw Error('Denied'); };
-await el['btn-copy'].fire('click');
+tap = await el['btn-dm'].fire('click');
+assert.equal(tap.prevented, true);
 assert.equal(el['order-details'].open, true, 'a blocked copy opens the summary to copy by hand');
 assert.match(el['copy-status'].textContent, /Copy is blocked/);
+assert.equal((await el['btn-dm'].fire('click')).prevented, false);
 
-console.log('PASS: 24 beads in 4 finishes, 18 slots, place/cursor wrap/clear/shuffle/setDesign, summary follows design, quantity 1 to 10, totals, name, note opt-in, clipboard success and failure, Instagram link.');
+console.log('PASS: 24 beads in 4 finishes, 18 slots, place/cursor wrap/clear/shuffle/setDesign, undo, saved design and form, summary follows design, quantity 1 to 10, totals, name, note opt-in, one-tap copy and open, clipboard fallbacks, Instagram link.');
 process.exit(0);

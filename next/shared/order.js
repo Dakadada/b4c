@@ -24,6 +24,31 @@ function designLines(slots) {
   return lines;
 }
 
+function copyNow(text) {
+  const focused = document.activeElement;
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.readOnly = true; // no keyboard on phones
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { /* unsupported */ }
+  ta.remove();
+  focused?.focus?.({ preventScroll: true });
+  return ok;
+}
+
+// What has been typed survives a reload, but only until the tab is closed.
+const FORM_KEY = 'b4c-order';
+function readForm() {
+  try { return JSON.parse(sessionStorage.getItem(FORM_KEY)) || {}; } catch { return {}; }
+}
+function saveForm(values) {
+  try { sessionStorage.setItem(FORM_KEY, JSON.stringify(values)); } catch { /* not saved */ }
+}
+
 export function initOrder() {
   const $ = (id) => document.getElementById(id);
   const qtyEl = $('order-qty');
@@ -64,10 +89,17 @@ export function initOrder() {
     const qty = quantity();
     $('order-summary').textContent = buildSummary();
     $('order-total').textContent = money(UNIT_PRICE * qty);
-    $('order-gives').textContent = `This order gives ${plural(qty, 'bracelet')} and ${plural(qty, 'handwritten note')} to someone in Des Moines.`;
     $('order-note-field').hidden = !noteToggle.checked;
+    saveForm({ name: nameEl.value, qty, addNote: noteToggle.checked, note: noteEl.value });
+    openAnyway = false; // a changed order needs copying again
     document.dispatchEvent(new CustomEvent('order-note', { detail: noteToggle.checked ? noteEl.value.trim() : '' }));
   }
+
+  const saved = readForm();
+  if (saved.name) nameEl.value = saved.name;
+  if (saved.qty) qtyEl.value = saved.qty;
+  if (saved.note) noteEl.value = saved.note;
+  if (saved.addNote) noteToggle.checked = true;
 
   $('btn-dm').href = `https://ig.me/m/${INSTAGRAM_HANDLE}`;
   [nameEl, noteEl].forEach((el) => el.addEventListener('input', render));
@@ -76,28 +108,42 @@ export function initOrder() {
   $('qty-minus').addEventListener('click', () => { qtyEl.value = Math.max(1, quantity() - 1); render(); });
   $('qty-plus').addEventListener('click', () => { qtyEl.value = Math.min(10, quantity() + 1); render(); });
 
+  // The main button copies the order and, in the same tap, follows its own link to the DM.
+  // The copy has to be synchronous: once Instagram opens, this page has lost focus and the
+  // async clipboard would refuse. Only if that fails does the link wait.
   let resetTimer;
-  $('btn-copy').addEventListener('click', async () => {
-    const text = buildSummary();
+  let openAnyway = false;
+  function copied() {
+    copyLabel.textContent = 'Copied';
+    status.textContent = 'Order copied. Paste it into the chat and send.';
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { copyLabel.textContent = 'Copy order only'; }, 2400);
+  }
+  async function copyLater(text) {
     try {
       await navigator.clipboard.writeText(text);
+      copied();
+      return true;
     } catch {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      const copied = document.execCommand('copy');
-      ta.remove();
-      if (!copied) {
-        $('order-details').open = true;
-        status.textContent = 'Copy is blocked in this browser. Select the order text above, copy it, then paste it into Instagram.';
-        return;
-      }
+      $('order-details').open = true;
+      status.textContent = 'Copy is blocked in this browser. Select the order text above and copy it by hand.';
+      return false;
     }
-    copyLabel.textContent = 'Copied. Paste it in our DM';
-    status.textContent = 'Order copied to your clipboard.';
-    clearTimeout(resetTimer);
-    resetTimer = setTimeout(() => { copyLabel.textContent = 'Copy order'; }, 2400);
+  }
+  $('btn-copy').addEventListener('click', async () => {
+    const text = buildSummary();
+    if (copyNow(text)) copied(); else await copyLater(text);
+  });
+  $('btn-dm').addEventListener('click', async (event) => {
+    if (openAnyway) { openAnyway = false; return; }
+    const text = buildSummary();
+    if (copyNow(text)) { copied(); return; }
+    event.preventDefault();
+    const ok = await copyLater(text);
+    openAnyway = true;
+    status.textContent = ok
+      ? 'Order copied. Tap the gold button again to open Instagram.'
+      : `${status.textContent} Then tap the gold button again to open Instagram.`;
   });
 
   subscribe(render);

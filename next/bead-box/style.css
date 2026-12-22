@@ -62,7 +62,7 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .hero-grid { position: relative; z-index: 1; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; grid-template-areas: 'tray head' 'tray rings' 'tray ctrl' 'tray buy'; gap: clamp(10px, 2vh, 22px) clamp(24px, 4vw, 64px); padding: 0 var(--gutter) clamp(18px, 3.5vh, 40px); }
 .head { grid-area: head; }
 .hero h1 { font-size: clamp(2.6rem, 5.2vw, 5.25rem); line-height: 0.92; }
-.hero h1 em { font-style: normal; color: var(--yellow); }
+.hero h1 em { font-style: normal; color: #ffec99; } /* paler than --yellow: 4.65:1 on the blue */
 .lede { margin-top: clamp(8px, 1.6vh, 16px); max-width: 40ch; text-wrap: pretty; color: var(--on-blue-soft); font-size: clamp(1rem, 1.2vw, 1.125rem); line-height: 1.45; }
 .rings { grid-area: rings; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ring-slot { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
@@ -74,7 +74,8 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .stepper button:hover { background: var(--yellow); }
 .stepper span { min-width: 8.2em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 .chip { height: 50px; padding: 0 18px; border: 2px solid rgb(255 255 255 / 0.7); border-radius: 999px; background: transparent; font-weight: 700; }
-.chip:hover { background: var(--white); color: var(--ink); border-color: var(--white); }
+.chip[aria-disabled='true'] { opacity: 0.5; cursor: default; }
+.chip:not([aria-disabled='true']):hover { background: var(--white); color: var(--ink); border-color: var(--white); }
 .hover-name { flex-basis: 100%; min-height: 1.5em; color: var(--white); font-size: 1rem; font-weight: 700; }
 .tray-zone { grid-area: tray; min-height: 0; }
 .buy { grid-area: buy; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -108,13 +109,12 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .step-art.pair { grid-template-columns: 1fr 1fr; gap: 16px; }
 .step-art.pair > div { display: grid; justify-items: center; gap: 12px; }
 .note { display: grid; justify-items: center; gap: 18px; }
-.note-card { position: relative; width: min(100%, 430px); padding: 46px 96px 26px 28px; background: repeating-linear-gradient(#fff 0 33px, #a9bcff 33px 34px); background-position: 0 12px; border-top: 3px solid var(--pink); box-shadow: 0 12px 26px rgb(21 27 51 / 0.2); transform: rotate(-2deg); }
+.note-card { position: relative; width: min(100%, 430px); padding: 46px 96px 26px 28px; background: #fff; border-top: 3px solid var(--pink); box-shadow: 0 12px 26px rgb(21 27 51 / 0.2); transform: rotate(-2deg); }
 .note-card p { font: 400 1.75rem/34px var(--hand); color: #20307e; max-width: none; overflow-wrap: anywhere; }
 .note-card .mini-ring { --d: 76px; position: absolute; right: 14px; top: 14px; }
-.note figcaption { color: var(--ink-soft); font-size: 0.9375rem; }
 
 /* ── 650 given ──────────────────────────────────────────────────────────── */
-.given { background: var(--pink); color: var(--ink); padding: clamp(64px, 9vw, 120px) 0 0; }
+.given { background: var(--pink); color: var(--ink); padding: clamp(64px, 9vw, 120px) 0 28px; }
 .given-copy { padding: 0 var(--gutter); max-width: 1320px; margin: 0 auto; }
 .given p { margin-top: 18px; max-width: 52ch; font-size: 1.125rem; }
 #ledger { display: block; width: 100%; height: clamp(320px, 58svh, 640px); }
@@ -122,20 +122,18 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 /* ── Order ──────────────────────────────────────────────────────────────── */
 .order { --focus: var(--ink); background: var(--yellow); padding: clamp(64px, 9vw, 120px) var(--gutter); }
 .order-intro, .order-layout { max-width: 1320px; margin: 0 auto; }
-.order-intro p { margin-top: 18px; max-width: 44ch; font-size: 1.125rem; }
 .order-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 88px); margin-top: clamp(32px, 5vw, 64px); align-items: start; }
 form label { display: block; font-weight: 800; margin-bottom: 6px; }
-input:not([type='checkbox']), textarea { width: 100%; border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; background: transparent; padding: 12px 0; margin-bottom: 28px; font-size: 1.125rem; font-weight: 600; }
+input:not([type='checkbox']), textarea { width: 100%; border: 2px solid var(--ink); border-radius: 14px; background: transparent; padding: 12px 16px; margin-bottom: 28px; font-size: 1.125rem; font-weight: 600; }
 input::placeholder, textarea::placeholder { color: #5b4b00; opacity: 1; }
 textarea { resize: vertical; }
 .quantity { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .quantity button { display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--ink); color: var(--yellow); }
 .quantity button:hover { background: var(--blue); color: var(--white); }
-.quantity input { width: 64px; margin: 0; text-align: center; }
+.quantity input { width: 72px; margin: 0; padding-inline: 8px; text-align: center; }
 .checkbox { display: flex; align-items: flex-start; gap: 12px; font-weight: 600; }
 .checkbox input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--ink); flex: none; }
 #order-note-field { margin-top: 24px; }
-#order-gives { margin-top: 28px; font-weight: 800; }
 .ticket { display: grid; gap: 18px; padding: clamp(22px, 3vw, 34px); border-radius: 22px; background: var(--white); box-shadow: 0 16px 32px rgb(110 82 0 / 0.28); }
 .ticket-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .ticket-head h3 { font-size: 1.6rem; font-weight: 800; }
@@ -160,7 +158,7 @@ footer { --focus: var(--yellow); background: var(--ink); color: var(--white); pa
   .hero h1 { font-size: clamp(2.5rem, 12vw, 3.4rem); }
   .lede { font-size: 1rem; }
   .hover-name { display: none; }
-  .ctrl { flex-wrap: nowrap; gap: 8px; }
+  .ctrl { gap: 8px; }
   .stepper span { min-width: 6.6em; font-size: 0.9375rem; }
   .chip { padding: 0 12px; font-size: 0.9375rem; }
   .buy .pill { padding: 13px 22px; }

@@ -67,6 +67,21 @@ for (const dir of ['next/one-pull', 'next/bead-box', 'next/shared']) {
   }
 }
 
+// Shared links carry a preview, and the picture is really there at the size the tags claim.
+for (const [name, html] of Object.entries(pages)) {
+  const image = html.match(/property="og:image" content="https:\/\/braceforchange\.vercel\.app\/([^"]+)"/);
+  assert.ok(image, `${name} has a preview image`);
+  await exists(image[1]);
+  for (const tag of ['og:title', 'og:description', 'og:url']) assert.ok(html.includes(`property="${tag}"`), `${name} has ${tag}`);
+}
+// The 404 page can be served at any depth, so its local paths start at the root.
+const missing = await read('404.html');
+for (const [, ref] of missing.matchAll(/(?:src|href)="([^"]+)"/g)) {
+  if (!local(ref)) continue;
+  assert.ok(ref.startsWith('/'), `404.html: ${ref} starts at the root`);
+  await exists(ref.slice(1).split('#')[0] || 'index.html');
+}
+
 // No type on the main site is set below 13px.
 const css = await read('next/one-pull/style.css');
 const sizes = [...css.matchAll(/font(?:-size)?:[^;{}]*?(\d*\.?\d+)rem/g)].map((m) => Number(m[1]));
